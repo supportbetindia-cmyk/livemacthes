@@ -1,5 +1,5 @@
 
-export const IMAGE_HOSTS = ["cdn.sportmonks.com", "p.imgci.com", "cdn.sanity.io", "ichef.bbci.co.uk"];
+export const IMAGE_HOSTS = ["cdn.sportmonks.com", "p.imgci.com", "res.cloudinary.com", "ichef.bbci.co.uk"];
 
 const optimizerOff = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_DISABLE_IMAGE_OPTIMIZATION === "1";
 

@@ -46,9 +46,9 @@ The first rollout does not know calls already made earlier in the provider's day
 
 Run the offline mocked regression checks with `npm run test:quota`; they never call Sportmonks or Firebase.
 
-## Own news articles (Sanity)
+## Own news articles
 
-Set `NEXT_PUBLIC_SANITY_PROJECT_ID`. The editor (Sanity Studio) is in `studio/`: `npm --prefix studio run dev` (localhost:3333), `npm --prefix studio run deploy` to host it.
+Written and published in the LiveMatch admin panel. They're stored by the central API (live-score-api) and reach the site through `/v1/news`, mixed with the ESPNcricinfo and BBC feeds. A new article appears within about two minutes.
 
 ## Adding a language
 

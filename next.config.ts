@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: "security" },
   poweredByHeader: false, // don't advertise the framework in every response
   images: {
-    // Team logos, player photos (Sportmonks), news photos (ESPNcricinfo RSS, Sanity). Resized + cached by next/image.
+    // Team logos, player photos (Sportmonks), news photos (ESPNcricinfo RSS, Cloudinary uploads). Resized + cached by next/image.
     remotePatterns: IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
     // Logos and news photos never change at the same URL; cache optimized copies for 30 days.
     minimumCacheTTL: 60 * 60 * 24 * 30,

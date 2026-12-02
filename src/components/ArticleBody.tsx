@@ -3,12 +3,12 @@ import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import type { PortableTextBlock } from "@portabletext/react";
 import { optimizable } from "@/lib/images";
 
-// Shows an article body written in Sanity Studio (styles match studio/schemaTypes/article.ts).
+// Shows an article body written in the admin panel (rich text blocks: paragraphs, headings, lists, links, photos).
 // Server component: no JavaScript is sent to the browser for it.
 
 type Photo = { url?: string; alt?: string; caption?: string };
 
-// Sanity image URLs end in "-<width>x<height>.<ext>": the real size, so the photo keeps its shape with no layout jump.
+// When an image URL ends in "-<width>x<height>.<ext>" that size is used; otherwise the photo just takes its natural height.
 const sizeOf = (url: string) => {
   const m = url.match(/-(\d+)x(\d+)\.\w+$/);
   return m ? { width: Number(m[1]), height: Number(m[2]) } : { width: 1200, height: 675 };

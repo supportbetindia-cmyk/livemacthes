@@ -8,14 +8,10 @@ COPY . .
 # present during `next build` (passed as build args by docker-compose). Server-only
 # secrets (tokens, service account) are injected at runtime via env_file instead.
 ARG NEXT_PUBLIC_FIREBASE_DATABASE_URL
-ARG NEXT_PUBLIC_SANITY_PROJECT_ID
-ARG NEXT_PUBLIC_SANITY_DATASET
 ARG NEXT_PUBLIC_DISABLE_IMAGE_OPTIMIZATION
 # robots.txt and sitemap.xml are generated at build time, so the site's own URL is needed here too.
 ARG SITE_URL
 ENV NEXT_PUBLIC_FIREBASE_DATABASE_URL=$NEXT_PUBLIC_FIREBASE_DATABASE_URL \
-    NEXT_PUBLIC_SANITY_PROJECT_ID=$NEXT_PUBLIC_SANITY_PROJECT_ID \
-    NEXT_PUBLIC_SANITY_DATASET=$NEXT_PUBLIC_SANITY_DATASET \
     NEXT_PUBLIC_DISABLE_IMAGE_OPTIMIZATION=$NEXT_PUBLIC_DISABLE_IMAGE_OPTIMIZATION \
     SITE_URL=$SITE_URL
 RUN npm run build
