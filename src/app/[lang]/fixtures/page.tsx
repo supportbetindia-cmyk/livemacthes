@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getMatches, upcoming } from "@/lib/cricket";
-import { formatDate } from "@/lib/i18n";
-import { MatchCard, grid } from "@/components/MatchCard";
+import { getFixtures } from "@/lib/cricket";
+import { FORMATS, isCursor, isFormat } from "@/lib/fixtures";
+import { FixturesList } from "@/components/FixturesList";
 import { Empty, PageHeader, Skeleton } from "@/components/ui";
-import { Icon } from "@/components/Icon";
 import { getDictionary, alternates, getLocale } from "../dictionaries";
 
-const FORMATS = ["test", "odi", "t20"];
-
-async function Fixtures({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
-  const { type } = await searchParams;
-  const [dict, lang, matches] = await Promise.all([getDictionary(), getLocale(), getMatches()]);
-  const list = upcoming(matches).filter((m) => !type || m.matchType === type);
-
-  // Group by day.
-  const days = Map.groupBy(list, (m) => formatDate(m.dateTimeGMT, lang, false));
+async function Fixtures({ searchParams }: Pick<PageProps<"/[lang]/fixtures">, "searchParams">) {
+  const params = await searchParams;
+  // Anything unknown in the URL counts as not given.
+  const type = isFormat(params.type) ? params.type : undefined;
+  const after = isCursor(params.after) ? params.after : undefined;
+  const [dict, lang, page] = await Promise.all([getDictionary(), getLocale(), getFixtures(type, after)]);
 
   const tab = (value: string | undefined, label: string) => (
     <Link
@@ -34,17 +30,18 @@ async function Fixtures({ searchParams }: { searchParams: Promise<{ type?: strin
         {tab(undefined, dict.fixtures.all)}
         {FORMATS.map((f) => tab(f, f.toUpperCase()))}
       </div>
-      {!list.length && <Empty>{dict.fixtures.empty}</Empty>}
-      {[...days].map(([day, ms]) => (
-        <section key={day} className="mb-10">
-          <h2 className="mb-4 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">
-            <Icon name="calendar" className="h-4 w-4" /> {day}
-          </h2>
-          <div className={grid}>
-            {ms.map((m) => <MatchCard key={m.id} match={m} lang={lang} t={dict.card} />)}
-          </div>
-        </section>
-      ))}
+      {page.matches.length ? (
+        // key: another category starts again from its own first page
+        <FixturesList
+          key={`${type}|${after}`}
+          initial={page}
+          type={type}
+          lang={lang}
+          labels={{ loadMore: dict.fixtures.loadMore, loading: dict.fixtures.loading, loadError: dict.fixtures.loadError, card: dict.card }}
+        />
+      ) : (
+        <Empty>{dict.fixtures.empty}</Empty>
+      )}
     </>
   );
 }

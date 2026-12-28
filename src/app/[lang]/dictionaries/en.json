@@ -26,7 +26,8 @@
     "viewAll": "View all",
     "top": "Top Matches",
     "liveTab": "Live",
-    "schedule": "Cricket Schedule"
+    "schedule": "Cricket Schedule",
+    "seeAll": "See all matches"
   },
   "match": {
     "live": "LIVE",
@@ -82,7 +83,10 @@
   "fixtures": {
     "title": "Fixtures",
     "all": "All",
-    "empty": "No upcoming matches."
+    "empty": "No upcoming matches.",
+    "loadMore": "Load more matches",
+    "loading": "Loading…",
+    "loadError": "Couldn't load more matches. Try again."
   },
   "series": {
     "title": "Series",

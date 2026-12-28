@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { getCurrentMatches, getMatches, upcoming } from "@/lib/cricket";
-import { getNews } from "@/lib/news";
+import { getHomeMatches } from "@/lib/cricket";
+import { getLatestNews } from "@/lib/news";
 import { MatchCarousel } from "@/components/MatchCarousel";
 import { Empty, NewsCard, NewsFeatured, QuickLinks, Section, Skeleton } from "@/components/ui";
 import { alternates, getDictionary, getLocale } from "./dictionaries";
@@ -10,36 +10,27 @@ export async function generateMetadata() {
 }
 
 async function TopMatches() {
-  const [dict, lang, current, all] = await Promise.all([getDictionary(), getLocale(), getCurrentMatches(), getMatches()]);
-  const matches = [...new Map([...all, ...current].map((m) => [m.id, m])).values()];
-  const started = matches.filter((m) => m.matchStarted);
-  // Top tab: live first, then the 6 latest results, then the next 10 fixtures (~20 cards instead of the whole window).
-  const top = [
-    ...started.filter((m) => !m.matchEnded),
-    ...started.filter((m) => m.matchEnded).sort((a, b) => b.dateTimeGMT.localeCompare(a.dateTimeGMT)).slice(0, 6),
-    ...upcoming(matches).slice(0, 10),
-  ];
+  const [dict, lang, matches] = await Promise.all([getDictionary(), getLocale(), getHomeMatches()]);
   if (!matches.length) return <Empty>{dict.home.noLive}</Empty>;
   return (
     <MatchCarousel
       matches={matches}
-      top={top}
       lang={lang}
-      labels={{ top: dict.home.top, live: dict.home.liveTab, schedule: dict.home.schedule, card: dict.card }}
+      labels={{ top: dict.home.top, live: dict.home.liveTab, schedule: dict.home.schedule, seeAll: dict.home.seeAll, card: dict.card }}
     />
   );
 }
 
 async function TopNews() {
   const [dict, lang] = await Promise.all([getDictionary(), getLocale()]);
-  const [lead, ...rest] = await getNews(lang);
+  const [lead, ...rest] = await getLatestNews(lang, 7);
   if (!lead) return <Empty>{dict.news.empty}</Empty>;
   return (
     <>
       <NewsFeatured item={lead} lang={lang} />
       <Section title={dict.home.latestNews} href={`/${lang}/news`} linkLabel={dict.home.viewAll}>
         <div className="grid sm:mt-6 sm:gap-3 md:grid-cols-2">
-          {rest.slice(0, 6).map((n) => <NewsCard key={n.link} item={n} lang={lang} />)}
+          {rest.map((n) => <NewsCard key={n.link} item={n} lang={lang} />)}
         </div>
       </Section>
     </>

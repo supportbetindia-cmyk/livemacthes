@@ -30,6 +30,17 @@ export async function getNews(lang: string): Promise<NewsItem[]> {
   return fetchNews(lang).catch(() => []);
 }
 
+// The newest few only, so Home and the footer don't read the whole feed (~100 stories) on every page view.
+async function fetchLatestNews(lang: string, count: number): Promise<NewsItem[]> {
+  "use cache";
+  cacheLife(twoMinutes);
+  return (await fetchNews(lang)).slice(0, count);
+}
+
+export async function getLatestNews(lang: string, count: number): Promise<NewsItem[]> {
+  return fetchLatestNews(lang, count).catch(() => []);
+}
+
 export async function getArticle(slug: string, lang: string): Promise<Article | null> {
   "use cache";
   cacheLife(twoMinutes);

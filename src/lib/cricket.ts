@@ -5,6 +5,8 @@ import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { api, NotFound } from "./api-client";
+import { fixturesPage } from "./fixtures";
+import { hotMatches } from "./hot-matches";
 import * as p from "./provider";
 import type { League, Match, PlayerProfile, PlayerStat, PointsRow, Ranking, Team } from "./provider";
 
@@ -18,6 +20,7 @@ function validId(id: string) {
 
 // The API already caches live data for 2 minutes, so this one only needs to be short.
 const live = { stale: 30, revalidate: 30, expire: 300 };
+const fiveMinutes = { stale: 60, revalidate: 300, expire: 3600 };
 const tenMinutes = { stale: 300, revalidate: 600, expire: 3600 };
 const halfHour = { stale: 300, revalidate: 1800, expire: 7200 };
 
@@ -102,7 +105,79 @@ async function cachedSeasonStats(seasonId: string) {
   return api<{ season: string; players: PlayerStat[] }>(`/seasons/${seasonId}/stats`);
 }
 
+// ---------- Small results cut from the lists above ----------
+// Cached on their own, so a page view doesn't have to read and sort a whole list to show a few rows of it.
+// A failed API call throws, and an error is never cached.
+
+async function cachedHomeMatches() {
+  "use cache";
+  cacheLife(live);
+  const [all, current] = await Promise.all([cachedMatches(), cachedCurrentMatches()]);
+  // The live list is fresher, so it wins for a match that is in both.
+  return hotMatches([...new Map([...all, ...current].map((m) => [m.id, m])).values()], Date.now());
+}
+
+async function cachedFirstFixtures(type?: string) {
+  "use cache";
+  cacheLife(fiveMinutes);
+  return fixturesPage(await cachedMatches(), type);
+}
+
+type NamedLink = { id: string; name: string };
+
+async function cachedLatestSeries(count: number): Promise<NamedLink[]> {
+  "use cache";
+  cacheLife(tenMinutes);
+  return seriesList(await cachedMatches()).slice(-count).reverse().map(({ id, name }) => ({ id, name }));
+}
+
+async function cachedTeamsNamed(names: string[]): Promise<NamedLink[]> {
+  "use cache";
+  cacheLife("hours");
+  const teams = await cachedTeams();
+  return names.flatMap((name) => teams.find((t) => t.name === name) ?? []).map(({ id, name }) => ({ id, name }));
+}
+
+// Top run-scorers of the IPL, or of T20Is if the plan doesn't include the IPL.
+async function cachedTopBatters(count: number): Promise<NamedLink[]> {
+  "use cache";
+  cacheLife("hours");
+  const leagues = await cachedLeagues();
+  const league = leagues.find((l) => l.code === "IPL") ?? leagues.find((l) => l.code === "T20I") ?? leagues[0];
+  if (!league) return [];
+  const { players } = await cachedSeasonStats(league.seasonId);
+  return [...players].sort((a, b) => b.runs - a.runs).filter((x) => x.id).slice(0, count).map(({ id, name }) => ({ id: id!, name }));
+}
+
 // ---------- Public getters (request time only) ----------
+
+// The Home strip: about 10 matches, see hot-matches.ts.
+export async function getHomeMatches() {
+  await connection();
+  return cachedHomeMatches();
+}
+
+// One page of upcoming matches. Only first pages are cached: `after` comes from the URL and could be anything.
+export async function getFixtures(type?: string, after?: string) {
+  await connection();
+  return after ? fixturesPage(await cachedMatches(), type, after) : cachedFirstFixtures(type);
+}
+
+// Footer columns.
+export async function getLatestSeries(count: number) {
+  await connection();
+  return cachedLatestSeries(count);
+}
+
+export async function getTeamsNamed(names: string[]) {
+  await connection();
+  return cachedTeamsNamed(names);
+}
+
+export async function getTopBatters(count: number) {
+  await connection();
+  return cachedTopBatters(count);
+}
 
 export async function getCurrentMatches() {
   await connection();
@@ -115,9 +190,13 @@ export async function getMatches() {
 }
 
 // Built from the cached match list: no extra API request.
-export async function getSeriesList() {
-  const bySeries = Map.groupBy(await getMatches(), (m) => m.series_id);
+function seriesList(matches: Match[]) {
+  const bySeries = Map.groupBy(matches, (m) => m.series_id);
   return [...bySeries].map(([id, ms]) => p.seriesFromMatches(id, ms)).sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+
+export async function getSeriesList() {
+  return seriesList(await getMatches());
 }
 
 export async function getTeams() {

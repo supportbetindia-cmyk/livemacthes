@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { timeAgo } from "@/lib/i18n";
 
 const noop = () => () => {};
 
@@ -8,13 +9,7 @@ const noop = () => () => {};
 export function TimeAgo({ date, lang }: { date: string; lang: string }) {
   const text = useSyncExternalStore(
     noop,
-    () => {
-      const mins = Math.round((Date.parse(date) - Date.now()) / 60000);
-      const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
-      if (Math.abs(mins) < 60) return rtf.format(mins, "minute");
-      if (Math.abs(mins) < 60 * 24) return rtf.format(Math.round(mins / 60), "hour");
-      return rtf.format(Math.round(mins / 1440), "day");
-    },
+    () => timeAgo(date, lang, Date.now()),
     () => null,
   );
   return <time dateTime={date}>{text}</time>;

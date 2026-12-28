@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
-import { getLeagues, getSeasonStats, getSeriesList, getTeams } from "@/lib/cricket";
-import { getNews } from "@/lib/news";
+import { getLatestSeries, getTeamsNamed, getTopBatters } from "@/lib/cricket";
+import { getLatestNews } from "@/lib/news";
 import { LANGUAGES } from "@/lib/i18n";
 
 // The year for the copyright line. Cached (refreshed daily) because the layout is prerendered
@@ -23,42 +23,34 @@ const FEATURED_TEAMS = [
 const logoDark = process.env.LOGO_DARK_URL || "/live-matches-cricket-logo-dark.png"; // per-site override, same as Navbar
 
 type FooterLink = { label: string; href: string; external?: boolean };
+type Column = { title: string; links: FooterLink[] };
 
 // All footer data is best-effort: if the API or a feed fails, that column is just empty.
 const safe = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[]);
 
 export async function Footer() {
-  const [dict, lang, year, news, series, teams, leagues] = await Promise.all([
+  const [dict, lang, news, series, teams, players] = await Promise.all([
     getDictionary(),
     getLocale(),
-    currentYear(),
-    getLocale().then((l) => safe(getNews(l))),
-    safe(getSeriesList()),
-    safe(getTeams()),
-    safe(getLeagues()),
+    getLocale().then((l) => getLatestNews(l, 8)),
+    safe(getLatestSeries(9)),
+    safe(getTeamsNamed(FEATURED_TEAMS)),
+    safe(getTopBatters(10)),
   ]);
-  // Players column: top run-scorers of the IPL, or of T20Is if the plan doesn't include the IPL
-  // (same cached season stats as Stats Corner).
-  const league = leagues.find((l) => l.code === "IPL") ?? leagues.find((l) => l.code === "T20I") ?? leagues[0];
-  const players = league ? await getSeasonStats(league.seasonId).then((s) => s.players, () => []) : [];
-
   const t = dict.footer;
   const n = dict.nav;
   const href = (path: string) => `/${lang}${path}`;
 
-  const columns: { title: string; links: FooterLink[] }[] = [
-    { title: t.hotPicks, links: news.slice(0, 8).map((x) => ({ label: x.title, href: x.link, external: !x.ours })) },
-    { title: t.tournaments, links: series.slice(-9).reverse().map((s) => ({ label: s.name, href: href(`/series/${s.id}`) })) },
+  const columns: Column[] = [
+    { title: t.hotPicks, links: news.map((x) => ({ label: x.title, href: x.link, external: !x.ours })) },
+    { title: t.tournaments, links: series.map((s) => ({ label: s.name, href: href(`/series/${s.id}`) })) },
     {
       title: t.teams,
-      links: FEATURED_TEAMS.flatMap((name) => {
-        const team = teams.find((x) => x.name === name);
-        return team ? [{ label: team.name, href: href(`/teams/${team.id}`) }] : [];
-      }),
+      links: teams.map((team) => ({ label: team.name, href: href(`/teams/${team.id}`) })),
     },
     {
       title: t.players,
-      links: [...players].sort((a, b) => b.runs - a.runs).filter((p) => p.id).slice(0, 10).map((p) => ({ label: p.name, href: href(`/player/${p.id}`) })),
+      links: players.map((p) => ({ label: p.name, href: href(`/player/${p.id}`) })),
     },
     {
       title: t.otherLinks,
@@ -72,6 +64,17 @@ export async function Footer() {
     },
   ].filter((c) => c.links.length);
 
+  return <FooterView columns={columns} />;
+}
+
+// The rendered footer, reused until a link in it changes. The links are its input, so a column that is missing
+// because its request failed only affects the views during the failure; the full footer is a separate cache entry.
+async function FooterView({ columns }: { columns: Column[] }) {
+  "use cache";
+  cacheLife("hours");
+  const [dict, lang, year] = await Promise.all([getDictionary(), getLocale(), currentYear()]);
+  const t = dict.footer;
+  const href = (path: string) => `/${lang}${path}`;
   return (
     <footer className="mt-16 bg-nav text-white">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-8 gap-y-10 px-4 pb-10 pt-14 md:grid-cols-3 lg:grid-cols-[1.35fr_1.35fr_1fr_1fr_0.9fr]">

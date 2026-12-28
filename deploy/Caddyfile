@@ -5,6 +5,14 @@
 
 livematch.co {
     reverse_proxy 127.0.0.1:3100
+
+    # With the second copy running (docker compose --profile two), use this instead of the line above.
+    # The ports are WEB_PORT and WEB_PORT_2. If one copy is down, visitors get the other.
+    # reverse_proxy 127.0.0.1:3100 127.0.0.1:3101 {
+    #     lb_policy least_conn
+    #     lb_try_duration 2s
+    #     fail_duration 10s
+    # }
 }
 
 www.livematch.co {
