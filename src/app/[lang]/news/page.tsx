@@ -5,7 +5,8 @@ import { getDictionary, alternates, getLocale } from "../dictionaries";
 
 async function NewsList() {
   const [dict, lang] = await Promise.all([getDictionary(), getLocale()]);
-  const [lead, ...rest] = await getNews(lang);
+  const news = await getNews(lang);
+  const [lead, ...rest] = news;
   if (!lead) return <Empty>{dict.news.empty}</Empty>;
   return (
     <>
@@ -14,6 +15,11 @@ async function NewsList() {
         {/* ponytail: newest 30 only (the feed has ~100, which made a 669 KB page); add paging if older stories are wanted. */}
         {rest.slice(0, 30).map((n) => <NewsCard key={n.link} item={n} lang={lang} />)}
       </div>
+      {news.some((n) => n.via === "currents") && (
+        <p className="mt-6 text-center text-xs text-muted">
+          <a href="https://currentsapi.services" target="_blank" rel="noopener noreferrer" className="hover:underline">Powered by Currents News API</a>
+        </p>
+      )}
     </>
   );
 }

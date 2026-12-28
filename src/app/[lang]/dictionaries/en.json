@@ -78,7 +78,13 @@
     "commentaryOver": "Over by over",
     "commentaryTo": "to",
     "noCommentary": "Ball-by-ball commentary will appear once play starts.",
-    "wktShort": "w"
+    "wktShort": "w",
+    "allInnings": "All",
+    "firstInnings": "{team} 1st",
+    "secondInnings": "{team} 2nd",
+    "loadMoreOvers": "Load more overs",
+    "loading": "Loading…",
+    "loadOversError": "Couldn't load more overs. Try again."
   },
   "fixtures": {
     "title": "Fixtures",
@@ -107,7 +113,10 @@
     "empty": "No matches found for this team.",
     "international": "International",
     "women": "Women",
-    "leagues": "League teams"
+    "leagues": "League teams",
+    "loadMore": "Load more teams",
+    "loading": "Loading…",
+    "loadError": "Couldn't load more teams. Try again."
   },
   "stats": {
     "title": "Stats Corner",

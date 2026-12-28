@@ -78,7 +78,13 @@
     "commentaryOver": "ओवर दर ओवर",
     "commentaryTo": "को",
     "noCommentary": "खेल शुरू होते ही गेंद-दर-गेंद कॉमेंट्री दिखेगी।",
-    "wktShort": "वि"
+    "wktShort": "वि",
+    "allInnings": "सभी",
+    "firstInnings": "{team} पहली पारी",
+    "secondInnings": "{team} दूसरी पारी",
+    "loadMoreOvers": "और ओवर देखें",
+    "loading": "लोड हो रहा है…",
+    "loadOversError": "और ओवर लोड नहीं हो सके। फिर से कोशिश करें।"
   },
   "fixtures": {
     "title": "मैच कार्यक्रम",
@@ -107,7 +113,10 @@
     "empty": "इस टीम के कोई मैच नहीं मिले।",
     "international": "अंतरराष्ट्रीय",
     "women": "महिला",
-    "leagues": "लीग टीमें"
+    "leagues": "लीग टीमें",
+    "loadMore": "और टीमें देखें",
+    "loading": "लोड हो रहा है…",
+    "loadError": "और टीमें लोड नहीं हो सकीं। फिर से कोशिश करें।"
   },
   "stats": {
     "title": "आँकड़े",

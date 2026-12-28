@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <ThemeSync />
         <Navbar />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:py-6">{children}</main>
-        {/* Footer columns load live data (news, series, players); stream them in after the page. */}
+        {/* Built into the page and refreshed every 2 minutes (its news). */}
         <Suspense fallback={<div className="mt-16 h-96 bg-nav" />}>
           <Footer />
         </Suspense>

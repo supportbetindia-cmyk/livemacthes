@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMatchDetail } from "@/lib/cricket";
+import { isInnings, isOverCursor } from "@/lib/commentary";
 import { formatDate } from "@/lib/i18n";
 import { LiveScore } from "@/components/LiveScore";
 import { PlayingXI } from "@/components/PlayingXI";
@@ -38,7 +39,7 @@ const TABS = ["info", "summary", "scorecard", "commentary", "stats", "news"] as 
 
 async function MatchView({ params, searchParams }: Pick<PageProps<"/[lang]/match/[id]">, "params" | "searchParams">) {
   const { id } = await params;
-  const { tab: rawTab, view: rawView, inn: rawInn } = await searchParams;
+  const { tab: rawTab, view: rawView, inn: rawInn, before } = await searchParams;
   const tab = TABS.find((t) => t === rawTab) ?? "info";
   const view = rawView === "over" ? "over" : "live";
   const [dict, lang, { match, scorecard, info, commentary }] = await Promise.all([getDictionary(), getLocale(), getMatchDetail(id)]);
@@ -136,7 +137,7 @@ async function MatchView({ params, searchParams }: Pick<PageProps<"/[lang]/match
       ) : tab === "summary" ? (
         <SummaryTab match={match} scorecard={scorecard} info={info} dict={dict.match} lang={lang} />
       ) : tab === "commentary" ? (
-        <CommentaryTab commentary={commentary} view={view} lang={lang} id={id} dict={dict.match} />
+        <CommentaryTab commentary={commentary} match={match} view={view} inn={isInnings(rawInn) ? Number(rawInn) : undefined} before={isOverCursor(before) ? before : undefined} dict={dict.match} />
       ) : tab === "stats" ? (
         <Suspense fallback={<Skeleton />}>
           <SeriesStatsTab seriesId={match.series_id} seriesName={match.seriesName} dict={dict.match} lang={lang} />

@@ -13,6 +13,7 @@ export type NewsItem = {
   source: string;
   author?: string; // our articles only
   ours?: boolean;
+  via?: "currents"; // headline from Currents API, whose terms require a credit
 };
 // body: rich text blocks (paragraphs, headings, lists, links, photos with their `url`).
 export type Article = { title: string; body?: PortableTextBlock[]; publishedAt: string; image?: string; author?: string; excerpt?: string; metaTitle?: string; metaDescription?: string };

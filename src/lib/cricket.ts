@@ -8,6 +8,7 @@ import { api, NotFound } from "./api-client";
 import { fixturesPage } from "./fixtures";
 import { hotMatches } from "./hot-matches";
 import * as p from "./provider";
+import { groupTeams, teamsPage } from "./teams";
 import type { League, Match, PlayerProfile, PlayerStat, PointsRow, Ranking, Team } from "./provider";
 
 export type * from "./provider";
@@ -123,6 +124,13 @@ async function cachedFirstFixtures(type?: string) {
   return fixturesPage(await cachedMatches(), type);
 }
 
+async function cachedTeamGroups() {
+  "use cache";
+  cacheLife("days");
+  const { leagues, ...national } = groupTeams(await cachedTeams());
+  return { ...national, leagues: teamsPage(leagues) };
+}
+
 type NamedLink = { id: string; name: string };
 
 async function cachedLatestSeries(count: number): Promise<NamedLink[]> {
@@ -149,6 +157,16 @@ async function cachedTopBatters(count: number): Promise<NamedLink[]> {
   return [...players].sort((a, b) => b.runs - a.runs).filter((x) => x.id).slice(0, count).map(({ id, name }) => ({ id: id!, name }));
 }
 
+// ---------- Public getters for static pages ----------
+// No connection(), so this data is built into the page; Next.js rebuilds the page in the background when it gets old.
+
+export const getTeamGroups = () => cachedTeamGroups();
+
+// Footer columns.
+export const getLatestSeries = (count: number) => cachedLatestSeries(count);
+export const getTeamsNamed = (names: string[]) => cachedTeamsNamed(names);
+export const getTopBatters = (count: number) => cachedTopBatters(count);
+
 // ---------- Public getters (request time only) ----------
 
 // The Home strip: about 10 matches, see hot-matches.ts.
@@ -161,22 +179,6 @@ export async function getHomeMatches() {
 export async function getFixtures(type?: string, after?: string) {
   await connection();
   return after ? fixturesPage(await cachedMatches(), type, after) : cachedFirstFixtures(type);
-}
-
-// Footer columns.
-export async function getLatestSeries(count: number) {
-  await connection();
-  return cachedLatestSeries(count);
-}
-
-export async function getTeamsNamed(names: string[]) {
-  await connection();
-  return cachedTeamsNamed(names);
-}
-
-export async function getTopBatters(count: number) {
-  await connection();
-  return cachedTopBatters(count);
 }
 
 export async function getCurrentMatches() {
@@ -202,6 +204,11 @@ export async function getSeriesList() {
 export async function getTeams() {
   await connection();
   return cachedTeams();
+}
+
+// Later pages of the Teams page's league list. Not cached per page: `from` comes from the URL and could be anything.
+export async function getLeagueTeams(from: number) {
+  return teamsPage(groupTeams(await getTeams()).leagues, from);
 }
 
 export async function getRankings() {
