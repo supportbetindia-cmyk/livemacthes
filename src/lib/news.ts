@@ -1,5 +1,5 @@
 // News comes from the central API: our own articles (written in the admin panel) merged with the
-// ESPNcricinfo / BBC feeds, newest first. Cached for two minutes, so a newly published article shows up quickly.
+// Currents API headlines, newest first. Cached for two minutes, so a newly published article shows up quickly.
 import { cacheLife } from "next/cache";
 import type { PortableTextBlock } from "@portabletext/react";
 import { api, NotFound } from "./api-client";

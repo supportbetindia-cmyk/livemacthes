@@ -48,7 +48,7 @@ Run the offline mocked regression checks with `npm run test:quota`; they never c
 
 ## Own news articles
 
-Written and published in the LiveMatch admin panel. They're stored by the central API (live-score-api) and reach the site through `/v1/news`, mixed with the ESPNcricinfo and BBC feeds. A new article appears within about two minutes.
+Written and published in the LiveMatch admin panel. They're stored by the central API (live-score-api) and reach the site through `/v1/news`, mixed with Currents API headlines. A new article appears within about two minutes.
 
 ## Adding a language
 
